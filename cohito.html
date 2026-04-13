@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoHito — 株式会社コア</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --border: #E2E0DA;
+  --text-primary: #1A1916;
+  --text-secondary: #7A7870;
+  --text-muted: #B0AEA8;
+  --accent: #2D5BE3;
+  --accent-light: #EEF2FC;
+  --accent-dark: #1A3BAD;
+  --green: #1A8A5A;
+  --green-light: #EAF6EF;
+  --tag-bg: #EEECEA;
+  --tag-text: #5A5850;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── 共通 ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, select { font-family: inherit; font-size: 13px; }
+
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 500;
+  padding: 2px 8px; border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-blue { background: var(--accent-light); color: var(--accent); }
+.badge-green { background: var(--green-light); color: var(--green); border: 1px solid #B6E4CC; }
+.badge-gray { background: var(--tag-bg); color: var(--tag-text); }
+
+/* ── ヘッダー ── */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 60px;
+  box-shadow: var(--shadow);
+}
+.logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 17px; font-weight: 500;
+  letter-spacing: -0.5px; color: var(--text-primary);
+  display: flex; align-items: center; gap: 8px;
+}
+.logo span { color: var(--accent); }
+.logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0 12px;
+  width: 240px; height: 36px;
+  transition: border-color 0.15s;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.search-box svg { color: var(--text-muted); flex-shrink: 0; }
+.search-box input {
+  border: none; background: none; outline: none;
+  color: var(--text-primary); width: 100%;
+}
+
+.btn {
+  height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 500; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost { border: 1px solid var(--border); color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg); border-color: var(--text-muted); }
+.btn-danger-ghost { border: 1px solid #FAC5B8; color: #C0381A; background: #FEF4F1; }
+.btn-danger-ghost:hover { background: #FDE8E2; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+
+.view-toggle {
+  display: flex; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); overflow: hidden;
+}
+.view-btn {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: all 0.15s; font-size: 14px;
+}
+.view-btn.active { background: var(--accent-light); color: var(--accent); }
+.view-btn:hover:not(.active) { background: var(--bg); color: var(--text-secondary); }
+
+/* ── フィルターバー ── */
+.filter-bar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 32px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  position: relative; z-index: 50;
+}
+.filter-toggle-btn {
+  height: 34px; padding: 0 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px; transition: all 0.15s; white-space: nowrap;
+}
+.filter-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-toggle-btn.has-filter { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.filter-count {
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.active-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 10px;
+  background: var(--accent-light); border: 1px solid #C5D5F7;
+  border-radius: 20px; font-size: 11px; font-weight: 500; color: var(--accent);
+  animation: chipIn 0.15s ease;
+}
+@keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+.chip-remove {
+  width: 16px; height: 16px; border-radius: 50%; background: none;
+  color: var(--accent); font-size: 14px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; opacity: 0.6; transition: opacity 0.1s;
+}
+.chip-remove:hover { opacity: 1; }
+.filter-panel {
+  display: none; position: absolute; top: calc(100% + 4px); left: 32px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-md);
+  padding: 20px; width: 560px; z-index: 200;
+  animation: panelIn 0.15s ease;
+}
+.filter-panel.open { display: block; }
+@keyframes panelIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.filter-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.filter-group { display: flex; flex-direction: column; gap: 5px; }
+.filter-group-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.filter-select {
+  height: 34px; padding: 0 10px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--text-primary); font-size: 12px; cursor: pointer;
+  appearance: none; padding-right: 24px; width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23B0AEA8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+  transition: border-color 0.15s;
+}
+.filter-select:focus { outline: none; border-color: var(--accent); }
+.filter-select.selected { border-color: var(--accent); background-color: var(--accent-light); color: var(--accent); }
+.filter-panel-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.btn-apply { height: 34px; padding: 0 18px; background: var(--accent); color: #fff; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; transition: background 0.15s; }
+.btn-apply:hover { background: var(--accent-dark); }
+.btn-reset-panel { height: 34px; padding: 0 14px; border: 1px solid var(--border); color: var(--text-secondary); border-radius: var(--radius-sm); font-size: 13px; transition: all 0.15s; }
+.btn-reset-panel:hover { border-color: var(--text-muted); color: var(--text-primary); }
+
+/* ── ソートバー ── */
+.sort-bar {
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  padding: 8px 32px; display: flex; align-items: center; gap: 6px;
+}
+.sort-label { font-size: 12px; color: var(--text-muted); margin-right: 6px; }
+.sort-btn {
+  height: 28px; padding: 0 12px; border-radius: 20px;
+  font-size: 12px; border: 1px solid var(--border);
+  color: var(--text-secondary); background: var(--surface);
+  transition: all 0.15s;
+}
+.sort-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sort-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.result-count { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+
+/* ── カード一覧 ── */
+.list-main { padding: 24px 32px; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.emp-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px 20px 20px;
+  cursor: pointer; transition: all 0.18s;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.3s ease both;
+  text-align: center;
+}
+.emp-card:hover {
+  border-color: var(--accent); box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-top { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 16px; }
+.avatar {
+  width: 88px; height: 88px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 700; flex-shrink: 0; color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  overflow: hidden; background: var(--text-muted);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-info { width: 100%; }
+.card-name { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+.card-divider { height: 1px; background: var(--border); margin-bottom: 12px; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; justify-content: center; }
+
+
+
+/* リスト表示 */
+.emp-list { display: flex; flex-direction: column; gap: 8px; }
+.emp-list-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 20px;
+  display: flex; align-items: center; gap: 16px;
+  cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow);
+}
+.emp-list-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+.list-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1); overflow: hidden; }
+.list-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.list-name { font-size: 14px; font-weight: 600; width: 120px; flex-shrink: 0; }
+.list-dept { font-size: 12px; color: var(--text-secondary); width: 160px; flex-shrink: 0; }
+.list-tags { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.list-arrow { color: var(--text-muted); margin-left: auto; font-size: 16px; }
+
+/* 空状態 */
+.empty-state {
+  text-align: center; padding: 64px 32px;
+  color: var(--text-secondary);
+}
+.empty-icon { font-size: 40px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--text-muted); }
+
+/* ページネーション */
+.pagination {
+  display: flex; justify-content: center; align-items: center;
+  gap: 6px; padding: 32px;
+}
+.page-btn {
+  min-width: 34px; height: 34px; border-radius: var(--radius-sm);
+  font-size: 13px; border: 1px solid var(--border);
+  color: var(--text-secondary); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; padding: 0 10px;
+}
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.page-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* ══════════════════════════════════
+   画面② 社員詳細
+══════════════════════════════════ */
+.detail-header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 32px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.back-btn {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--accent);
+  transition: gap 0.15s;
+}
+.back-btn:hover { gap: 12px; }
+.back-btn svg { transform: rotate(180deg); }
+
+.profile-hero {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 28px 32px;
+  display: flex; align-items: center; gap: 24px;
+}
+.hero-avatar {
+  width: 120px; height: 120px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; font-weight: 700; color: #fff; flex-shrink: 0;
+  overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.hero-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-info { flex: 1; }
+.hero-kana { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; letter-spacing: 0.3px; }
+.hero-name { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+.hero-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+.hero-date { font-size: 13px; color: var(--text-muted); }
+
+.detail-main {
+  padding: 28px 32px;
+  display: grid; grid-template-columns: 1fr 420px; gap: 20px;
+  max-width: 1280px;
+}
+
+.detail-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.detail-card-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.detail-card-body { padding: 0; }
+
+.detail-row {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row-label {
+  font-size: 11px; font-weight: 500; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  width: 110px; flex-shrink: 0; padding-top: 2px;
+}
+.detail-row-value { flex: 1; font-size: 14px; color: var(--text-primary); line-height: 1.6; }
+.detail-row-value.intro { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+.pj-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+}
+.pj-item:last-child { border-bottom: none; }
+.pj-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 10px; flex-shrink: 0; }
+.pj-name { font-size: 13px; color: var(--text-primary); flex: 1; }
+
+.cert-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px; }
+
+/* アバターカラー */
+.av-0 { background: #4B6FD4; }
+.av-1 { background: #D45B8A; }
+.av-2 { background: #4BA87A; }
+.av-3 { background: #D4954B; }
+.av-4 { background: #7B5BD4; }
+.av-5 { background: #4BB8D4; }
+.av-6 { background: #D44B4B; }
+.av-7 { background: #8AB84B; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     画面① 社員一覧
+══════════════════════════════════ -->
+<div id="screen-list" class="screen active">
+
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Co<span>Hito</span>
+    </div>
+    <div class="header-right">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="氏名で検索...">
+      </div>
+      <button class="btn btn-danger-ghost" id="clear-btn" onclick="clearFilters()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        条件をクリア
+      </button>
+      <div class="view-toggle">
+        <button class="view-btn active" id="view-card" onclick="setView('card')" title="カード表示">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" id="view-list" onclick="setView('list')" title="リスト表示">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-toggle-btn" id="filter-toggle-btn" onclick="toggleFilterPanel()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      絞り込み
+      <span class="filter-count" id="filter-count" style="display:none">0</span>
+    </button>
+    <div class="active-chips" id="active-chips"></div>
+
+    <!-- フィルターパネル -->
+    <div class="filter-panel" id="filter-panel">
+      <div class="filter-panel-grid">
+        <div class="filter-group">
+          <span class="filter-group-label">部署</span>
+          <select class="filter-select" id="f-dept">
+            <option value="">すべて</option>
+            <option>開発1課</option><option>開発2課</option>
+            <option>営業部</option><option>人事部</option><option>総務部</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">役職</span>
+          <select class="filter-select" id="f-role">
+            <option value="">すべて</option>
+            <option>PM</option><option>SE</option><option>エンジニア</option>
+            <option>デザイナー</option><option>営業</option><option>HR</option><option>総務</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">趣味</span>
+          <select class="filter-select" id="f-hobby">
+            <option value="">すべて</option>
+            <option>読書</option><option>音楽</option><option>料理</option><option>旅行</option>
+            <option>ゲーム</option><option>映画</option><option>登山</option><option>サッカー</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">スキル</span>
+          <select class="filter-select" id="f-skill">
+            <option value="">すべて</option>
+            <option>要件整理</option><option>AI活用</option><option>プレゼン</option>
+            <option>データ分析</option><option>デザイン</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">資格</span>
+          <select class="filter-select" id="f-cert">
+            <option value="">すべて</option>
+            <option>PMP</option><option>AWS SAA</option><option>JSTQB</option>
+            <option>IPA PM</option><option>簿記2級</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">出身地</span>
+          <select class="filter-select" id="f-pref">
+            <option value="">すべて</option>
+            <option>北海道</option><option>東京都</option><option>大阪府</option>
+            <option>福岡県</option><option>山口県</option><option>愛知県</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">参加PJ</span>
+          <select class="filter-select" id="f-pj">
+            <option value="">すべて</option>
+            <option>IVR</option><option>JCC</option><option>AI推進PJ</option><option>RMS</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">入社年</span>
+          <select class="filter-select" id="f-year">
+            <option value="">すべて</option>
+            <option>2020年</option><option>2021年</option><option>2022年</option>
+            <option>2023年</option><option>2024年</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-panel-footer">
+        <button class="btn-reset-panel" onclick="resetPanel()">リセット</button>
+        <button class="btn-apply" onclick="applyAndClose()">適用</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sort-bar">
+    <span class="sort-label">並び替え：</span>
+    <button class="sort-btn active" onclick="setSort('name',this)">氏名 ↑</button>
+    <button class="sort-btn" onclick="setSort('role',this)">役職</button>
+    <button class="sort-btn" onclick="setSort('dept',this)">部署</button>
+    <button class="sort-btn" onclick="setSort('entry',this)">入社日</button>
+    <button class="sort-btn" onclick="setSort('pref',this)">出身地</button>
+    <span class="result-count" id="result-count">全8名</span>
+  </div>
+
+  <div class="list-main">
+    <div id="card-container" class="card-grid"></div>
+    <div id="empty-state" class="empty-state" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <h3>該当する社員が見つかりませんでした</h3>
+      <p>検索条件を変えてお試しください</p>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     画面② 社員詳細
+══════════════════════════════════ -->
+<div id="screen-detail" class="screen">
+  <header class="detail-header">
+    <button class="back-btn" onclick="showList()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      一覧に戻る
+    </button>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Co<span>Hito</span>
+    </div>
+    <div style="width:120px;"></div>
+  </header>
+
+  <div class="profile-hero" id="hero"></div>
+
+  <div class="detail-main" id="detail-main"></div>
+</div>
+
+<script>
+// ── サンプルデータ ──
+const employees = [
+  {
+    id:1, name:"山田 太郎", nameKana:"やまだ たろう",
+    dept:"開発2課", role:"PM", entry:"2022-04-01",
+    pref:"山口県", hobbies:["FC東京観戦","神社巡り","家族でお出かけ"],
+    skills:["要件整理","ドキュメント化","AI活用"],
+    food:"ラーメン（とんこつ）・寿司", motto:"手を動かせるPMであれ",
+    intro:"PMとしてマイスワン向け会員管理システムを担当しています。AI活用推進にも力を入れており、社内での導入推進に携わっています。よろしくお願いします！",
+    projects:["マイスワン会員管理システム（IVR）","社内AI活用推進PJ","JCC学会システム"],
+    certs:["PMP","AWS SAA","JSTQB","IPA PM"],
+    pj_tags:["IVR","AI推進PJ","JCC"], cert_tags:["PMP","AWS SAA"]
+  },
+  {
+    id:2, name:"鈴木 花子", nameKana:"すずき はなこ",
+    dept:"営業部", role:"営業", entry:"2020-04-01",
+    pref:"東京都", hobbies:["料理","旅行","カフェ巡り"],
+    skills:["プレゼン","顧客折衝","資料作成"],
+    food:"フレンチ・スパークリング", motto:"笑顔が最強の営業ツール",
+    intro:"法人営業を担当しています。新規開拓から既存フォローまで幅広く対応しています。旅行好きなのでおすすめスポット情報も大歓迎です！",
+    projects:["IVR","RMS"],
+    certs:["簿記2級"],
+    pj_tags:["IVR","RMS"], cert_tags:["簿記2級"]
+  },
+  {
+    id:3, name:"田中 一朗", nameKana:"たなか いちろう",
+    dept:"開発1課", role:"SE", entry:"2021-07-01",
+    pref:"大阪府", hobbies:["ゲーム","音楽","アニメ"],
+    skills:["データ分析","Python","DB設計"],
+    food:"たこ焼き・ラーメン", motto:"コードは詩である",
+    intro:"バックエンド開発メインでPHP/TypeScriptを扱っています。休日はゲームと音楽に費やしてます。大阪出身なのでたこ焼きトークなら任せてください！",
+    projects:["JCC","RMS"],
+    certs:["AWS SAA","JSTQB"],
+    pj_tags:["JCC","RMS"], cert_tags:["AWS SAA","JSTQB"]
+  },
+  {
+    id:4, name:"佐藤 美咲", nameKana:"さとう みさき",
+    dept:"人事部", role:"HR", entry:"2019-04-01",
+    pref:"福岡県", hobbies:["ヨガ","読書","ガーデニング"],
+    skills:["採用設計","1on1支援","研修設計"],
+    food:"もつ鍋・博多ラーメン", motto:"人が輝ける環境をつくる",
+    intro:"採用・研修・制度設計を担当しています。心理的安全性の高い組織づくりに関心があります。このシステムもエンゲージメント向上に役立てたいです！",
+    projects:["AI推進PJ"],
+    certs:["社会保険労務士"],
+    pj_tags:["AI推進PJ"], cert_tags:["社会保険労務士"]
+  },
+  {
+    id:5, name:"中村 健介", nameKana:"なかむら けんすけ",
+    dept:"開発1課", role:"エンジニア", entry:"2023-04-01",
+    pref:"愛知県", hobbies:["登山","キャンプ","写真"],
+    skills:["フロントエンド","React","UI設計"],
+    food:"みそかつ・ひつまぶし", motto:"動くコードが最大の説得力",
+    intro:"フロントエンドエンジニアとしてReact/TypeScriptを中心に開発しています。入社2年目、まだまだ成長中です。週末は山に登っています！",
+    projects:["IVR","JCC"],
+    certs:["IPA PM"],
+    pj_tags:["IVR","JCC"], cert_tags:["IPA PM"]
+  },
+  {
+    id:6, name:"小林 さくら", nameKana:"こばやし さくら",
+    dept:"営業部", role:"営業", entry:"2024-04-01",
+    pref:"北海道", hobbies:["映画","カフェ巡り","読書"],
+    skills:["提案書作成","SNS活用","マーケティング"],
+    food:"海鮮・スープカレー", motto:"ご縁を大切に",
+    intro:"昨年入社の新メンバーです！北海道出身で東京の生活にも慣れてきました。映画とカフェが大好きなので語りたい方はぜひ！よろしくお願いします。",
+    projects:["RMS"],
+    certs:["簿記2級"],
+    pj_tags:["RMS"], cert_tags:["簿記2級"]
+  },
+  {
+    id:7, name:"加藤 誠", nameKana:"かとう まこと",
+    dept:"開発2課", role:"デザイナー", entry:"2021-04-01",
+    pref:"東京都", hobbies:["イラスト","音楽","散歩"],
+    skills:["デザイン","Figma","ブランディング"],
+    food:"イタリアン・パスタ", motto:"美しさは機能である",
+    intro:"UIデザインを担当しています。Figmaが得意で、デザインシステムの整備にも取り組んでいます。イラストを描くのが趣味で、社内キャラクターも作りたいと思ってます！",
+    projects:["IVR","AI推進PJ"],
+    certs:["Webデザイン技能検定2級"],
+    pj_tags:["IVR","AI推進PJ"], cert_tags:["Webデザイン2級"]
+  },
+  {
+    id:8, name:"吉田 拓也", nameKana:"よしだ たくや",
+    dept:"総務部", role:"総務", entry:"2018-04-01",
+    pref:"山口県", hobbies:["サッカー","釣り","DIY"],
+    skills:["法務","経理補佐","施設管理"],
+    food:"唐揚げ・ビール", motto:"縁の下の力持ちを誇りに",
+    intro:"総務として会社のインフラを支えています。山口本社との連絡調整も担当しています。サッカー好きなのでJリーグトークなら任せてください！",
+    projects:["RMS"],
+    certs:["簿記2級"],
+    pj_tags:["RMS"], cert_tags:["簿記2級"]
+  },
+
+  { id:9,  name:"松本 彩花", nameKana:"まつもと あやか", dept:"開発1課", role:"SE", entry:"2020-07-01", pref:"神奈川県", hobbies:["ピアノ","映画","読書"], skills:["Java","テスト設計","ドキュメント化"], food:"カレー・ナン", motto:"丁寧に、確実に", projects:["IVR","JCC"], certs:["JSTQB","IPA PM"], pj_tags:["IVR","JCC"], cert_tags:["JSTQB","IPA PM"], intro:"バックエンド開発を担当しています。品質にこだわるタイプです。趣味はピアノで、最近はジャズに挑戦中です！" },
+  { id:10, name:"伊藤 賢司", nameKana:"いとう けんじ", dept:"開発2課", role:"エンジニア", entry:"2022-10-01", pref:"埼玉県", hobbies:["筋トレ","ゲーム","アニメ"], skills:["TypeScript","React","UI設計"], food:"焼肉・ステーキ", motto:"コードは筋肉と同じ、積み重ねが全て", projects:["IVR","RMS"], certs:["AWS SAA"], pj_tags:["IVR","RMS"], cert_tags:["AWS SAA"], intro:"フロントエンド担当です。TypeScriptとReactが得意です。筋トレとゲームが趣味で、オンとオフのメリハリを大切にしています！" },
+  { id:11, name:"高橋 梨奈", nameKana:"たかはし りな", dept:"営業部", role:"営業", entry:"2021-04-01", pref:"千葉県", hobbies:["ランニング","カフェ","旅行"], skills:["提案書作成","顧客折衝","マーケティング"], food:"パスタ・サラダ", motto:"一期一会を大切に", projects:["RMS"], certs:["簿記2級"], pj_tags:["RMS"], cert_tags:["簿記2級"], intro:"法人営業を担当しています。走ることが好きで、マラソン完走が目標です。カフェ情報なら任せてください！" },
+  { id:12, name:"渡辺 光一", nameKana:"わたなべ こういち", dept:"開発1課", role:"PM", entry:"2017-04-01", pref:"東京都", hobbies:["読書","将棋","ゴルフ"], skills:["要件整理","プロジェクト管理","顧客折衝"], food:"寿司・日本料理", motto:"段取り八分、仕事二分", projects:["IVR","JCC","RMS"], certs:["PMP","IPA PM"], pj_tags:["IVR","JCC","RMS"], cert_tags:["PMP","IPA PM"], intro:"開発1課のPMです。複数プロジェクトを並行管理しています。将棋とゴルフが趣味で、週末はコースを回ることが多いです。" },
+  { id:13, name:"小野 真由美", nameKana:"おの まゆみ", dept:"人事部", role:"HR", entry:"2019-10-01", pref:"大阪府", hobbies:["料理","ヨガ","映画"], skills:["採用設計","研修設計","労務管理"], food:"たこ焼き・お好み焼き", motto:"人の可能性を信じる", projects:["AI推進PJ"], certs:["社会保険労務士"], pj_tags:["AI推進PJ"], cert_tags:["社会保険労務士"], intro:"採用・研修担当です。大阪出身なので食の話が大好きです。ヨガは週3回続けています。よろしくお願いします！" },
+  { id:14, name:"山本 大輔", nameKana:"やまもと だいすけ", dept:"開発2課", role:"SE", entry:"2020-04-01", pref:"福岡県", hobbies:["サッカー","音楽","旅行"], skills:["PHP","DB設計","API開発"], food:"博多ラーメン・もつ鍋", motto:"チームで勝つ", projects:["JCC","RMS"], certs:["AWS SAA","JSTQB"], pj_tags:["JCC","RMS"], cert_tags:["AWS SAA"], intro:"PHP・MySQL中心の開発を担当しています。福岡出身で博多愛が強いです。サッカー観戦は欠かせません！" },
+  { id:15, name:"橋本 千尋", nameKana:"はしもと ちひろ", dept:"総務部", role:"総務", entry:"2016-04-01", pref:"山口県", hobbies:["ガーデニング","読書","登山"], skills:["経理補佐","法務","施設管理"], food:"郷土料理・和食", motto:"縁の下でチームを支える", projects:["RMS"], certs:["簿記2級"], pj_tags:["RMS"], cert_tags:["簿記2級"], intro:"総務歴8年のベテランです。山口出身で本社との調整役も担っています。庭いじりと登山が週末の楽しみです。" },
+  { id:16, name:"中島 拓海", nameKana:"なかじま たくみ", dept:"開発1課", role:"エンジニア", entry:"2023-10-01", pref:"北海道", hobbies:["スノーボード","ゲーム","カメラ"], skills:["Python","データ分析","AI活用"], food:"海鮮・ジンギスカン", motto:"データが全てを語る", projects:["AI推進PJ","IVR"], certs:["AWS SAA"], pj_tags:["AI推進PJ","IVR"], cert_tags:["AWS SAA"], intro:"データ分析・AI活用担当です。北海道出身でスノーボードが大得意。写真撮影も趣味で、自然風景が好きです！" },
+  { id:17, name:"藤田 恵美", nameKana:"ふじた めぐみ", dept:"営業部", role:"営業", entry:"2022-04-01", pref:"愛知県", hobbies:["テニス","カフェ","読書"], skills:["提案書作成","SNS活用","プレゼン"], food:"名古屋めし全般", motto:"笑顔で距離を縮める", projects:["IVR","RMS"], certs:["簿記2級"], pj_tags:["IVR","RMS"], cert_tags:["簿記2級"], intro:"愛知出身、名古屋めし愛好家です。テニスは学生時代からずっと続けています。明るくフットワーク軽く動きます！" },
+  { id:18, name:"岡田 隆史", nameKana:"おかだ たかし", dept:"開発2課", role:"デザイナー", entry:"2020-07-01", pref:"京都府", hobbies:["陶芸","美術館","映画"], skills:["デザイン","Figma","ブランディング"], food:"京料理・ラーメン", motto:"美しいものに人は集まる", projects:["IVR","AI推進PJ"], certs:["Webデザイン技能検定2級"], pj_tags:["IVR","AI推進PJ"], cert_tags:["Webデザイン2級"], intro:"UI/UXデザイン担当です。京都出身で美術や工芸が大好き。週末は美術館や陶芸教室に通っています。" },
+  { id:19, name:"石川 麻衣", nameKana:"いしかわ まい", dept:"開発1課", role:"SE", entry:"2021-07-01", pref:"宮城県", hobbies:["バスケ","音楽","料理"], skills:["Java","テスト設計","要件整理"], food:"牛タン・ずんだ餅", motto:"諦めない姿勢が道を開く", projects:["JCC","RMS"], certs:["JSTQB"], pj_tags:["JCC","RMS"], cert_tags:["JSTQB"], intro:"宮城出身です。バスケは中高と続けていて、今も社会人リーグに参加しています。牛タンには一家言あります！" },
+  { id:20, name:"森田 浩二", nameKana:"もりた こうじ", dept:"総務部", role:"総務", entry:"2015-04-01", pref:"広島県", hobbies:["野球","釣り","BBQ"], skills:["法務","施設管理","採用支援"], food:"お好み焼き・牡蠣", motto:"誠実であれ", projects:["RMS"], certs:["簿記2級"], pj_tags:["RMS"], cert_tags:["簿記2級"], intro:"社歴10年目のベテランです。広島出身でカープファン歴も10年。釣りとBBQが趣味で、休日は川沿いにいます。" },
+  { id:21, name:"菊池 沙織", nameKana:"きくち さおり", dept:"開発2課", role:"PM", entry:"2019-04-01", pref:"東京都", hobbies:["ダンス","映画","旅行"], skills:["プロジェクト管理","要件整理","AI活用"], food:"タイ料理・ベトナム料理", motto:"変化を楽しむ", projects:["AI推進PJ","JCC"], certs:["PMP"], pj_tags:["AI推進PJ","JCC"], cert_tags:["PMP"], intro:"AI推進PJのPM担当です。ダンスは10年以上続けていて、週2でスタジオに通っています。アジア料理が大好きです！" },
+  { id:22, name:"長谷川 隼", nameKana:"はせがわ しゅん", dept:"開発1課", role:"エンジニア", entry:"2024-04-01", pref:"静岡県", hobbies:["サーフィン","ギター","アニメ"], skills:["TypeScript","React","テスト設計"], food:"うなぎ・静岡おでん", motto:"波に乗るように軽やかに", projects:["IVR"], certs:["AWS SAA"], pj_tags:["IVR"], cert_tags:["AWS SAA"], intro:"今年入社の新メンバーです！静岡出身でサーフィンが趣味。週末は海に出ています。ギターも弾くので音楽好きな方はぜひ！" },
+  { id:23, name:"村田 優子", nameKana:"むらた ゆうこ", dept:"人事部", role:"HR", entry:"2018-04-01", pref:"福岡県", hobbies:["ジョギング","読書","写真"], skills:["採用設計","1on1支援","制度設計"], food:"もつ鍋・水炊き", motto:"人と組織を共に育てる", projects:["AI推進PJ"], certs:["社会保険労務士"], pj_tags:["AI推進PJ"], cert_tags:["社会保険労務士"], intro:"HR担当として採用と制度設計を担っています。福岡出身で食にうるさいです。朝のジョギングが日課です！" },
+  { id:24, name:"西村 健太", nameKana:"にしむら けんた", dept:"開発2課", role:"SE", entry:"2021-04-01", pref:"兵庫県", hobbies:["バドミントン","読書","料理"], skills:["PHP","API開発","DB設計"], food:"神戸ビーフ・ラーメン", motto:"基礎を極める", projects:["IVR","JCC"], certs:["JSTQB","AWS SAA"], pj_tags:["IVR","JCC"], cert_tags:["JSTQB","AWS SAA"], intro:"PHPでのAPI開発担当です。兵庫出身で神戸ビーフへのこだわりは誰にも負けません。バドミントンは週1でやっています。" },
+  { id:25, name:"池田 里奈", nameKana:"いけだ りな", dept:"営業部", role:"営業", entry:"2023-04-01", pref:"大阪府", hobbies:["ヨガ","カフェ","音楽"], skills:["顧客折衝","プレゼン","データ分析"], food:"大阪ミックス・串カツ", motto:"明るく元気に全力で", projects:["RMS","IVR"], certs:["簿記2級"], pj_tags:["RMS","IVR"], cert_tags:["簿記2級"], intro:"大阪出身の元気印です！串カツ論争には参加しません（笑）。ヨガで心身を整えながら毎日全力で営業しています。" },
+  { id:26, name:"阿部 直樹", nameKana:"あべ なおき", dept:"開発1課", role:"エンジニア", entry:"2020-10-01", pref:"宮城県", hobbies:["登山","写真","読書"], skills:["Python","データ分析","AI活用"], food:"牛タン・仙台味噌", motto:"高いところへ、少しずつ", projects:["AI推進PJ","IVR"], certs:["AWS SAA","IPA PM"], pj_tags:["AI推進PJ","IVR"], cert_tags:["AWS SAA","IPA PM"], intro:"AI・データ分析担当です。仙台出身で牛タン愛は本物。登山が趣味で百名山踏破を目指しています！" },
+  { id:27, name:"清水 美穂", nameKana:"しみず みほ", dept:"開発2課", role:"デザイナー", entry:"2022-07-01", pref:"神奈川県", hobbies:["イラスト","陶芸","散歩"], skills:["デザイン","Figma","UI設計"], food:"湘南の海鮮・カレー", motto:"使う人の気持ちで設計する", projects:["IVR","AI推進PJ"], certs:["Webデザイン技能検定2級"], pj_tags:["IVR","AI推進PJ"], cert_tags:["Webデザイン2級"], intro:"UIデザイン担当です。神奈川育ちで海が大好き。イラストを描くのが趣味で、社内向けのアイコン素材を作ったりしています。" },
+  { id:28, name:"木村 祐介", nameKana:"きむら ゆうすけ", dept:"開発1課", role:"SE", entry:"2019-07-01", pref:"千葉県", hobbies:["マラソン","キャンプ","DIY"], skills:["Java","インフラ","テスト設計"], food:"ラーメン・餃子", motto:"走り続ける力が財産", projects:["JCC","RMS"], certs:["AWS SAA","JSTQB"], pj_tags:["JCC","RMS"], cert_tags:["AWS SAA","JSTQB"], intro:"インフラ寄りのSEです。マラソンは毎年フルに出場しています。キャンプとDIYで週末の充実度は誰にも負けません！" },
+  { id:29, name:"三浦 さやか", nameKana:"みうら さやか", dept:"営業部", role:"営業", entry:"2024-07-01", pref:"北海道", hobbies:["スキー","料理","読書"], skills:["提案書作成","顧客折衝","SNS活用"], food:"北海道海鮮・スープカレー", motto:"ご縁を次のご縁へ", projects:["RMS"], certs:["簿記2級"], pj_tags:["RMS"], cert_tags:["簿記2級"], intro:"今年入社したばかりです！北海道出身でスキーは幼少期から。東京の生活にも慣れてきました。よろしくお願いします！" },
+  { id:30, name:"坂本 大地", nameKana:"さかもと だいち", dept:"開発2課", role:"エンジニア", entry:"2021-10-01", pref:"広島県", hobbies:["野球","ゲーム","ラーメン"], skills:["TypeScript","API開発","DB設計"], food:"広島焼き・牡蠣", motto:"カープは永遠に", projects:["IVR","RMS"], certs:["AWS SAA"], pj_tags:["IVR","RMS"], cert_tags:["AWS SAA"], intro:"フルスタックよりのエンジニアです。広島出身なのでカープの話は止まりません。ラーメン店開拓が趣味です！" },
+  { id:31, name:"藤井 奈々", nameKana:"ふじい なな", dept:"人事部", role:"HR", entry:"2022-04-01", pref:"京都府", hobbies:["茶道","読書","美術館"], skills:["研修設計","採用設計","1on1支援"], food:"京懐石・抹茶スイーツ", motto:"凛として、しなやかに", projects:["AI推進PJ"], certs:["社会保険労務士"], pj_tags:["AI推進PJ"], cert_tags:["社会保険労務士"], intro:"研修設計担当です。京都出身で茶道を10年続けています。落ち着いた環境で丁寧なコミュニケーションを心がけています。" },
+  { id:32, name:"岩本 健一", nameKana:"いわもと けんいち", dept:"開発1課", role:"PM", entry:"2016-04-01", pref:"愛知県", hobbies:["ゴルフ","読書","将棋"], skills:["プロジェクト管理","要件整理","顧客折衝"], food:"名古屋コーチン・味噌煮込み", motto:"現場を知るPMであれ", projects:["IVR","JCC","AI推進PJ"], certs:["PMP","IPA PM"], pj_tags:["IVR","JCC","AI推進PJ"], cert_tags:["PMP","IPA PM"], intro:"開発1課のベテランPMです。現場目線を大切にしています。ゴルフと将棋で頭を鍛える日々です。名古屋飯のオススメなら何でも聞いてください！" },
+  { id:33, name:"今井 莉子", nameKana:"いまい りこ", dept:"営業部", role:"営業", entry:"2023-07-01", pref:"静岡県", hobbies:["サーフィン","料理","旅行"], skills:["顧客折衝","プレゼン","資料作成"], food:"浜名湖うなぎ・餃子", motto:"人の喜びが自分の喜び", projects:["IVR","RMS"], certs:["簿記2級"], pj_tags:["IVR","RMS"], cert_tags:["簿記2級"], intro:"静岡出身です。海育ちなのでサーフィンは欠かせません。明るく元気に、お客様との関係構築を大切にしています！" },
+  { id:34, name:"上田 誠", nameKana:"うえだ まこと", dept:"開発2課", role:"SE", entry:"2018-07-01", pref:"兵庫県", hobbies:["登山","写真","ワイン"], skills:["PHP","インフラ","DB設計"], food:"神戸ポークたまごめし・パン", motto:"着実に、確実に", projects:["JCC","RMS","IVR"], certs:["AWS SAA","JSTQB"], pj_tags:["JCC","RMS","IVR"], cert_tags:["AWS SAA","JSTQB"], intro:"インフラ・バックエンド担当です。神戸出身でパンとワインに目がありません。六甲山登山が趣味で、年間20回以上登ります。" },
+  { id:35, name:"野村 あゆみ", nameKana:"のむら あゆみ", dept:"総務部", role:"総務", entry:"2020-04-01", pref:"岡山県", hobbies:["陶芸","ハイキング","料理"], skills:["経理補佐","法務","採用支援"], food:"岡山バラ寿司・デミカツ", motto:"丁寧な仕事が信頼を生む", projects:["RMS"], certs:["簿記2級"], pj_tags:["RMS"], cert_tags:["簿記2級"], intro:"総務担当です。岡山出身で桃とぶどうは本物しか認めません（笑）。陶芸教室に通い始めて1年、少しずつ上手くなっています！" },
+  { id:36, name:"竹内 龍二", nameKana:"たけうち りゅうじ", dept:"開発1課", role:"エンジニア", entry:"2024-04-01", pref:"埼玉県", hobbies:["バスケ","アニメ","ゲーム"], skills:["TypeScript","React","AI活用"], food:"埼玉B級グルメ・ラーメン", motto:"全力で吸収する1年目", projects:["AI推進PJ"], certs:["AWS SAA"], pj_tags:["AI推進PJ"], cert_tags:["AWS SAA"], intro:"今年入社です！フロントエンドを中心に学んでいます。バスケは中高と続けていて、社内チームがあれば参加したいです！" },
+  { id:37, name:"片山 千恵", nameKana:"かたやま ちえ", dept:"開発2課", role:"PM", entry:"2018-10-01", pref:"福岡県", hobbies:["ランニング","ヨガ","料理"], skills:["プロジェクト管理","AI活用","顧客折衝"], food:"福岡ラーメン・明太子", motto:"走るように、前へ進む", projects:["RMS","AI推進PJ"], certs:["PMP"], pj_tags:["RMS","AI推進PJ"], cert_tags:["PMP"], intro:"RMSのPM担当です。福岡出身でラーメンは博多一択です。ランニングとヨガで体と心を整えながら、チームを引っ張っています！" },
+  { id:38, name:"前田 義則", nameKana:"まえだ よしのり", dept:"開発1課", role:"SE", entry:"2017-07-01", pref:"山口県", hobbies:["釣り","DIY","野球"], skills:["Java","インフラ","DB設計"], food:"山口県フグ・瓦そば", motto:"地道な積み重ねが最強", projects:["IVR","JCC","RMS"], certs:["AWS SAA","IPA PM"], pj_tags:["IVR","JCC","RMS"], cert_tags:["AWS SAA","IPA PM"], intro:"山口出身のベテランSEです。山口と東京を行き来することも多いです。釣りとDIYが趣味で、休日は手を動かしています。" },
+];
+
+let currentView = 'card';
+let currentSort = 'name';
+let sortAsc = true;
+let filtered = [...employees];
+const PAGE_SIZE = 8;
+let currentPage = 1;
+
+// ── フィルター ──
+// ── フィルターパネル制御 ──
+const FILTER_IDS = ['f-dept','f-role','f-hobby','f-skill','f-cert','f-pref','f-pj','f-year'];
+const FILTER_LABELS = {
+  'f-dept':'部署','f-role':'役職','f-hobby':'趣味',
+  'f-skill':'スキル','f-cert':'資格','f-pref':'出身地','f-pj':'参加PJ','f-year':'入社年'
+};
+
+function toggleFilterPanel() {
+  const panel = document.getElementById('filter-panel');
+  panel.classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  const panel = document.getElementById('filter-panel');
+  const btn = document.getElementById('filter-toggle-btn');
+  if (!panel.contains(e.target) && !btn.contains(e.target)) {
+    panel.classList.remove('open');
+  }
+});
+
+function resetPanel() {
+  FILTER_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    el.value = '';
+    el.classList.remove('selected');
+  });
+}
+
+function applyAndClose() {
+  document.getElementById('filter-panel').classList.remove('open');
+  applyFilters();
+}
+
+function removeChip(id) {
+  document.getElementById(id).value = '';
+  document.getElementById(id).classList.remove('selected');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const vals = {};
+  FILTER_IDS.forEach(id => {
+    vals[id] = document.getElementById(id).value;
+    document.getElementById(id).classList.toggle('selected', !!vals[id]);
+  });
+
+  filtered = employees.filter(e => {
+    if (q && !e.name.includes(q) && !e.nameKana.includes(q)) return false;
+    if (vals['f-dept'] && e.dept !== vals['f-dept']) return false;
+    if (vals['f-role'] && e.role !== vals['f-role']) return false;
+    if (vals['f-hobby'] && !e.hobbies.includes(vals['f-hobby'])) return false;
+    if (vals['f-skill'] && !e.skills.includes(vals['f-skill'])) return false;
+    if (vals['f-cert'] && !e.certs.includes(vals['f-cert'])) return false;
+    if (vals['f-pref'] && e.pref !== vals['f-pref']) return false;
+    if (vals['f-pj'] && !e.pj_tags.includes(vals['f-pj'])) return false;
+    if (vals['f-year'] && !e.entry.startsWith(vals['f-year'].replace('年',''))) return false;
+    return true;
+  });
+
+  // チップ更新
+  const chips = document.getElementById('active-chips');
+  const activeFilters = FILTER_IDS.filter(id => vals[id]);
+  chips.innerHTML = activeFilters.map(id =>
+    `<span class="filter-chip">${FILTER_LABELS[id]}：${vals[id]}<span class="chip-remove" onclick="removeChip('${id}')">×</span></span>`
+  ).join('');
+
+  // ボタンバッジ更新
+  const countEl = document.getElementById('filter-count');
+  const toggleBtn = document.getElementById('filter-toggle-btn');
+  const total = activeFilters.length;
+  countEl.textContent = total;
+  countEl.style.display = total > 0 ? 'inline-flex' : 'none';
+  toggleBtn.classList.toggle('has-filter', total > 0);
+
+  currentPage = 1;
+  sortAndRender();
+}
+
+document.getElementById('search-input').addEventListener('input', applyFilters);
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  FILTER_IDS.forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).classList.remove('selected');
+  });
+  document.getElementById('active-chips').innerHTML = '';
+  document.getElementById('filter-count').style.display = 'none';
+  document.getElementById('filter-toggle-btn').classList.remove('has-filter');
+  filtered = [...employees];
+  currentPage = 1;
+  sortAndRender();
+}
+
+// ── ソート ──
+function setSort(key, btn) {
+  if (currentSort === key) { sortAsc = !sortAsc; }
+  else { currentSort = key; sortAsc = true; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const dirs = {name:'氏名', role:'役職', dept:'部署', entry:'入社日', pref:'出身地'};
+  btn.textContent = dirs[key] + (sortAsc ? ' ↑' : ' ↓');
+  sortAndRender();
+}
+
+function sortAndRender() {
+  const sorted = [...filtered].sort((a, b) => {
+    const map = {name:'nameKana', role:'role', dept:'dept', entry:'entry', pref:'pref'};
+    const key = map[currentSort] || 'nameKana';
+    return sortAsc ? a[key].localeCompare(b[key]) : b[key].localeCompare(a[key]);
+  });
+  renderPage(sorted);
+}
+
+// ── ビュー切り替え ──
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-card').classList.toggle('active', v==='card');
+  document.getElementById('view-list').classList.toggle('active', v==='list');
+  sortAndRender();
+}
+
+// ── レンダリング ──
+function renderPage(data) {
+  const total = data.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const paged = data.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('result-count').textContent = `全${total}名`;
+
+  const container = document.getElementById('card-container');
+  const empty = document.getElementById('empty-state');
+  const pag = document.getElementById('pagination');
+
+  if (total === 0) {
+    container.innerHTML = '';
+    container.className = '';
+    empty.style.display = 'block';
+    pag.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  if (currentView === 'card') {
+    container.className = 'card-grid';
+    container.innerHTML = paged.map((e,i) => `
+      <div class="emp-card" onclick="showDetail(${e.id})" style="animation-delay:${i*0.04}s">
+        <div class="card-top">
+          <div class="avatar av-${e.id % 8}">${e.photo ? '<img src="' + e.photo + '" style="width:100%;height:100%;object-fit:cover;display:block;">' : e.name[0]}</div>
+          <div class="card-info">
+            <div class="card-name">${e.name}</div>
+            <div class="card-sub">${e.dept} / ${e.role}</div>
+          </div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="tag-row">
+          ${e.hobbies.slice(0,2).map(h=>`<span class="badge badge-blue">${h}</span>`).join('')}
+        </div>
+        <div class="tag-row">
+          ${e.skills.slice(0,2).map(s=>`<span class="badge badge-gray">${s}</span>`).join('')}
+        </div>
+
+      </div>
+    `).join('');
+  } else {
+    container.className = 'emp-list';
+    container.innerHTML = paged.map(e => `
+      <div class="emp-list-item" onclick="showDetail(${e.id})">
+        <div class="list-avatar av-${e.id % 8}">${e.photo ? '<img src="' + e.photo + '" style="width:100%;height:100%;object-fit:cover;display:block;">' : e.name[0]}</div>
+        <div class="list-name">${e.name}</div>
+        <div class="list-dept">${e.dept} / ${e.role}</div>
+        <div class="list-tags">
+          ${e.hobbies.slice(0,2).map(h=>`<span class="badge badge-blue">${h}</span>`).join('')}
+          ${e.skills.slice(0,2).map(s=>`<span class="badge badge-gray">${s}</span>`).join('')}
+        </div>
+        <span class="list-arrow">›</span>
+      </div>
+    `).join('');
+  }
+
+  // ページネーション
+  let phtml = `<button class="page-btn" ${currentPage===1?'disabled':''} onclick="goPage(${currentPage-1})">‹</button>`;
+  for (let p=1;p<=totalPages;p++) {
+    phtml += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  }
+  phtml += `<button class="page-btn" ${currentPage===totalPages?'disabled':''} onclick="goPage(${currentPage+1})">›</button>`;
+  pag.innerHTML = phtml;
+}
+
+function goPage(p) { currentPage = p; sortAndRender(); window.scrollTo(0,0); }
+
+// ── 詳細画面 ──
+function showDetail(id) {
+  const e = employees.find(x=>x.id===id);
+  if (!e) return;
+
+  const entryDate = new Date(e.entry);
+  const years = new Date().getFullYear() - entryDate.getFullYear();
+  const dateStr = `${entryDate.getFullYear()}年${entryDate.getMonth()+1}月${entryDate.getDate()}日`;
+
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-avatar av-${e.id % 8}">${e.photo ? '<img src="' + e.photo + '" style="width:100%;height:100%;object-fit:cover;display:block;">' : e.name[0]}</div>
+    <div class="hero-info">
+      <div class="hero-kana">${e.nameKana}</div>
+      <div class="hero-name">${e.name}</div>
+      <div class="hero-sub">${e.dept} &nbsp;/&nbsp; ${e.role}</div>
+      <div class="hero-date">入社日：${dateStr}（${years}年目）&nbsp;&nbsp;出身：${e.pref}</div>
+    </div>
+  `;
+
+  document.getElementById('detail-main').innerHTML = `
+    <div>
+      <div class="detail-card">
+        <div class="detail-card-header">プロフィール</div>
+        <div class="detail-card-body">
+          <div class="detail-row">
+            <div class="detail-row-label">自己紹介</div>
+            <div class="detail-row-value intro">${e.intro}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-row-label">出身地</div>
+            <div class="detail-row-value">${e.pref}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-row-label">趣味</div>
+            <div class="detail-row-value">
+              ${e.hobbies.map(h=>`<span class="badge badge-blue" style="margin:2px">${h}</span>`).join('')}
+            </div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-row-label">スキル</div>
+            <div class="detail-row-value">
+              ${e.skills.map(s=>`<span class="badge badge-gray" style="margin:2px">${s}</span>`).join('')}
+            </div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-row-label">好きな食べ物</div>
+            <div class="detail-row-value">${e.food}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-row-label">好きな言葉</div>
+            <div class="detail-row-value" style="font-style:italic;color:var(--text-secondary)">「${e.motto}」</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="detail-card">
+        <div class="detail-card-header">参加プロジェクト</div>
+        <div class="detail-card-body">
+          ${e.projects.map(pj=>`
+            <div class="pj-item">
+              <div class="pj-dot"></div>
+              <div class="pj-name">${pj}</div>
+              <span class="badge badge-green">進行中</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-header">保有資格</div>
+        <div class="cert-grid">
+          ${e.certs.map(c=>`<span class="badge badge-green">${c}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('screen-list').classList.remove('active');
+  document.getElementById('screen-detail').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showList() {
+  document.getElementById('screen-detail').classList.remove('active');
+  document.getElementById('screen-list').classList.add('active');
+}
+
+// ── 日本人顔写真をAPIから取得して割り当て ──
+async function loadJapanesePhotos() {
+  try {
+    const res = await fetch('https://randomuser.me/api/?results=38&nat=jp&inc=picture,gender&seed=cohito2026');
+    const data = await res.json();
+    data.results.forEach((user, i) => {
+      if (employees[i]) {
+        employees[i].photo = user.picture.large;
+      }
+    });
+    // アバターをphoto対応で再描画
+    renderWithPhotos = true;
+  } catch(e) {
+    console.warn('写真の取得に失敗しました。Google ChromeでHTMLファイルを開いてください。');
+  }
+  sortAndRender();
+}
+
+let renderWithPhotos = false;
+
+// 初期表示
+loadJapanesePhotos();
+</script>
+</body>
+</html>
