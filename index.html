@@ -197,7 +197,7 @@ input, select { font-family: inherit; font-size: 13px; }
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  gap: 32px;
 }
 
 .emp-card {
@@ -647,7 +647,7 @@ let currentView = 'card';
 let currentSort = 'name';
 let sortAsc = true;
 let filtered = [...employees];
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 16;
 let currentPage = 1;
 
 // ── フィルター ──
